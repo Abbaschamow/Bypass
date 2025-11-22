@@ -1,0 +1,497 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Virtual Number OTP Receiver</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+            color: #333;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+            color: white;
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .header p {
+            font-size: 1.2em;
+            opacity: 0.9;
+        }
+
+        .app-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        @media (max-width: 768px) {
+            .app-container {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .card {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+
+        .card h2 {
+            color: #2c3e50;
+            margin-bottom: 20px;
+            font-size: 1.5em;
+            border-bottom: 2px solid #3498db;
+            padding-bottom: 10px;
+        }
+
+        .input-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #2c3e50;
+        }
+
+        input, select, button {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #bdc3c7;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: all 0.3s;
+        }
+
+        input:focus, select:focus {
+            outline: none;
+            border-color: #3498db;
+            box-shadow: 0 0 10px rgba(52, 152, 219, 0.3);
+        }
+
+        button {
+            background: #3498db;
+            color: white;
+            border: none;
+            cursor: pointer;
+            font-weight: 600;
+            margin-top: 10px;
+        }
+
+        button:hover {
+            background: #2980b9;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+
+        button.success {
+            background: #27ae60;
+        }
+
+        button.success:hover {
+            background: #219a52;
+        }
+
+        button.danger {
+            background: #e74c3c;
+        }
+
+        button.danger:hover {
+            background: #c0392b;
+        }
+
+        .number-display {
+            background: #f8f9fa;
+            border: 2px dashed #bdc3c7;
+            border-radius: 10px;
+            padding: 20px;
+            text-align: center;
+            margin: 15px 0;
+        }
+
+        .virtual-number {
+            font-size: 1.8em;
+            font-weight: bold;
+            color: #2c3e50;
+            font-family: 'Courier New', monospace;
+            letter-spacing: 2px;
+        }
+
+        .country-flag {
+            font-size: 1.5em;
+            margin-right: 10px;
+        }
+
+        .messages-container {
+            max-height: 400px;
+            overflow-y: auto;
+            border: 1px solid #ecf0f1;
+            border-radius: 10px;
+            padding: 15px;
+            background: #f8f9fa;
+        }
+
+        .message {
+            background: white;
+            border-left: 4px solid #3498db;
+            padding: 15px;
+            margin-bottom: 10px;
+            border-radius: 5px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+
+        .message.otp {
+            border-left-color: #27ae60;
+            background: #d5f4e6;
+        }
+
+        .message-header {
+            display: flex;
+            justify-content: between;
+            margin-bottom: 5px;
+            font-weight: bold;
+            color: #2c3e50;
+        }
+
+        .message-sender {
+            color: #e74c3c;
+        }
+
+        .message-time {
+            color: #7f8c8d;
+            font-size: 0.9em;
+        }
+
+        .message-body {
+            color: #2c3e50;
+        }
+
+        .otp-code {
+            font-size: 1.3em;
+            font-weight: bold;
+            color: #27ae60;
+            font-family: 'Courier New', monospace;
+            background: white;
+            padding: 5px 10px;
+            border-radius: 5px;
+            display: inline-block;
+            margin-top: 5px;
+        }
+
+        .service-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        .service-btn {
+            background: #ecf0f1;
+            border: 2px solid #bdc3c7;
+            padding: 10px;
+            border-radius: 8px;
+            cursor: pointer;
+            text-align: center;
+            transition: all 0.3s;
+        }
+
+        .service-btn:hover {
+            background: #3498db;
+            color: white;
+            border-color: #3498db;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .stat-item {
+            text-align: center;
+            padding: 15px;
+            background: #ecf0f1;
+            border-radius: 8px;
+        }
+
+        .stat-number {
+            font-size: 1.8em;
+            font-weight: bold;
+            color: #3498db;
+        }
+
+        .stat-label {
+            font-size: 0.9em;
+            color: #7f8c8d;
+        }
+
+        .auto-copy {
+            display: flex;
+            align-items: center;
+            margin: 15px 0;
+        }
+
+        .auto-copy input {
+            width: auto;
+            margin-right: 10px;
+        }
+
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: #27ae60;
+            color: white;
+            padding: 15px 25px;
+            border-radius: 8px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+            display: none;
+            z-index: 1000;
+        }
+
+        .loader {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #3498db;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 2s linear infinite;
+            margin: 20px auto;
+            display: none;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .tab-container {
+            margin-top: 20px;
+        }
+
+        .tabs {
+            display: flex;
+            border-bottom: 2px solid #ecf0f1;
+            margin-bottom: 20px;
+        }
+
+        .tab {
+            padding: 12px 25px;
+            background: #ecf0f1;
+            border: none;
+            cursor: pointer;
+            border-radius: 8px 8px 0 0;
+            margin-right: 5px;
+            font-weight: 600;
+        }
+
+        .tab.active {
+            background: #3498db;
+            color: white;
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>📱 Virtual Number OTP Receiver</h1>
+            <p>Receive SMS verification codes without using your real phone number</p>
+        </div>
+
+        <div class="app-container">
+            <!-- Left Column -->
+            <div class="card">
+                <h2>🌍 Get Virtual Number</h2>
+                
+                <div class="input-group">
+                    <label>Select Country:</label>
+                    <select id="countrySelect">
+                        <option value="us">🇺🇸 United States (+1)</option>
+                        <option value="uk">🇬🇧 United Kingdom (+44)</option>
+                        <option value="ca">🇨🇦 Canada (+1)</option>
+                        <option value="au">🇦🇺 Australia (+61)</option>
+                        <option value="de">🇩🇪 Germany (+49)</option>
+                        <option value="fr">🇫🇷 France (+33)</option>
+                        <option value="in">🇮🇳 India (+91)</option>
+                        <option value="br">🇧🇷 Brazil (+55)</option>
+                    </select>
+                </div>
+
+                <div class="input-group">
+                    <label>Select Service:</label>
+                    <select id="serviceSelect">
+                        <option value="random">Random Number</option>
+                        <option value="whatsapp">WhatsApp Verification</option>
+                        <option value="telegram">Telegram Verification</option>
+                        <option value="google">Google Account</option>
+                        <option value="facebook">Facebook</option>
+                        <option value="twitter">Twitter</option>
+                        <option value="instagram">Instagram</option>
+                        <option value="banking">Banking Apps</option>
+                        <option value="crypto">Crypto Exchanges</option>
+                    </select>
+                </div>
+
+                <button onclick="getVirtualNumber()" class="success">🎯 Get Virtual Number</button>
+
+                <div class="number-display" id="numberDisplay" style="display: none;">
+                    <div>Your Temporary Number:</div>
+                    <div class="virtual-number" id="virtualNumber"></div>
+                    <div style="font-size: 0.9em; color: #7f8c8d; margin-top: 10px;">
+                        Expires in: <span id="expiryTimer">15:00</span>
+                    </div>
+                </div>
+
+                <div class="auto-copy">
+                    <input type="checkbox" id="autoCopy" checked>
+                    <label for="autoCopy">Auto-copy OTP codes to clipboard</label>
+                </div>
+
+                <button onclick="extendNumber()" id="extendBtn" style="display: none;">⏰ Extend Number (15 min)</button>
+                <button onclick="releaseNumber()" class="danger" id="releaseBtn" style="display: none;">🗑️ Release Number</button>
+            </div>
+
+            <!-- Right Column -->
+            <div class="card">
+                <h2>📨 Received Messages</h2>
+                
+                <div class="stats">
+                    <div class="stat-item">
+                        <div class="stat-number" id="totalMessages">0</div>
+                        <div class="stat-label">Total Messages</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-number" id="otpCount">0</div>
+                        <div class="stat-label">OTP Codes</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-number" id="activeNumber">0</div>
+                        <div class="stat-label">Active Number</div>
+                    </div>
+                </div>
+
+                <div class="loader" id="messageLoader"></div>
+                <div class="messages-container" id="messagesContainer">
+                    <div style="text-align: center; color: #7f8c8d; padding: 40px;">
+                        No messages received yet. Get a virtual number to start receiving SMS.
+                    </div>
+                </div>
+
+                <button onclick="clearMessages()" style="margin-top: 15px;">🗑️ Clear Messages</button>
+                <button onclick="simulateOTP()" class="success">🔄 Simulate Test OTP</button>
+            </div>
+        </div>
+
+        <!-- Services Quick Access -->
+        <div class="card">
+            <h2>🚀 Quick Services</h2>
+            <div class="service-grid">
+                <div class="service-btn" onclick="quickService('whatsapp')">WhatsApp</div>
+                <div class="service-btn" onclick="quickService('telegram')">Telegram</div>
+                <div class="service-btn" onclick="quickService('google')">Google</div>
+                <div class="service-btn" onclick="quickService('facebook')">Facebook</div>
+                <div class="service-btn" onclick="quickService('twitter')">Twitter</div>
+                <div class="service-btn" onclick="quickService('instagram')">Instagram</div>
+                <div class="service-btn" onclick="quickService('amazon')">Amazon</div>
+                <div class="service-btn" onclick="quickService('microsoft')">Microsoft</div>
+                <div class="service-btn" onclick="quickService('bank')">Banking</div>
+                <div class="service-btn" onclick="quickService('crypto')">Crypto</div>
+                <div class="service-btn" onclick="quickService('uber')">Uber</div>
+                <div class="service-btn" onclick="quickService('food')">Food Delivery</div>
+            </div>
+        </div>
+
+        <!-- Additional Features -->
+        <div class="card">
+            <div class="tab-container">
+                <div class="tabs">
+                    <div class="tab active" onclick="switchTab('history')">History</div>
+                    <div class="tab" onclick="switchTab('settings')">Settings</div>
+                    <div class="tab" onclick="switchTab('api')">API Access</div>
+                </div>
+
+                <div id="history" class="tab-content active">
+                    <h3>📊 Usage History</h3>
+                    <div id="historyList">
+                        <p>No history yet. Numbers will appear here after use.</p>
+                    </div>
+                </div>
+
+                <div id="settings" class="tab-content">
+                    <h3>⚙️ Settings</h3>
+                    <div class="input-group">
+                        <label>Auto-delete messages after:</label>
+                        <select id="autoDelete">
+                            <option value="0">Never</option>
+                            <option value="5">5 minutes</option>
+                            <option value="15">15 minutes</option>
+                            <option value="60">1 hour</option>
+                            <option value="1440">24 hours</option>
+                        </select>
+                    </div>
+                    <div class="input-group">
+                        <label>Default country:</label>
+                        <select id="defaultCountry">
+                            <option value="us">United States</option>
+                            <option value="uk">United Kingdom</option>
+                            <option value="ca">Canada</option>
+                            <option value="au">Australia</option>
+                        </select>
+                    </div>
+                    <button onclick="saveSettings()">💾 Save Settings</button>
+                </div>
+
+                <div id="api" class="tab-content">
+                    <h3>🔌 API Access</h3>
+                    <p>Use our API to integrate virtual numbers into your application:</p>
+                    <div style="background: #2c3e50; color: white; padding: 15px; border-radius: 8px; font-family: monospace; margin: 10px 0;">
+                        GET /api/number/get?country=us&service=whatsapp<br>
+                        POST /api/sms/receive?number=+1234567890<br>
+                        GET /api/numbers/list
+                    </div>
+                    <button onclick="generateAPIKey()">🔑 Generate API Key</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="notification" id="notification"></div>
+
+    <script src="app.js"></script>
+</body>
+</html>
